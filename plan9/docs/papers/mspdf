@@ -1,0 +1,12 @@
+#!/usr/bin/env rc
+# mspdf file.ms...: formatér Plan 9 troff -ms kilde til PDF på stdout
+# (pic|tbl|eqn|troff -ms|tr2post|psfonts|ps2pdf, som %.ps-reglen i sys/doc/mkfile,
+# hvor Plan 9's lp -dstdout er skiftet ud med tr2post|psfonts).
+# Alle filer ligger i samme mappe som den første: mspdf ../plan9/sys/doc/fs/p0 p1 p2
+rfork e
+cd `{dirname $1} || exit cd
+files=()
+for(f) files=($files `{basename $f})
+mac=(-ms)	# -mnihongo virker ikke: plan9port mangler mnihongo, så japansk tekst i 9.ms mangler
+cat $files | pic | tbl | eqn | troff $mac >[2]/dev/null |
+	tr2post >[2]/dev/null | psfonts | ps2pdf - -

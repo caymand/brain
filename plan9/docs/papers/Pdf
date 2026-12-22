@@ -1,0 +1,23 @@
+#!/usr/bin/env rc
+# Pdf file.ms: lav en Plan 9-artikel om til PDF med mk og åbn den (plumb → pdfview).
+# Samme navne som Paper, relativt til ../plan9/sys/doc; et sti-præfiks op til
+# sys/doc/ fjernes, så en markering fra README virker direkte:
+#	docs/papers/Pdf 9.ms
+#	docs/papers/Pdf acme/acme.ms
+#	docs/papers/Pdf docs/plan9/sys/doc/8½/8½.ms
+#	docs/papers/Pdf fs/p0		(hele fs-artiklen)
+# Resultatet ligger i docs/papers/pdfs/<navn>.pdf; mk laver det kun om, når kilden er nyere.
+rfork e
+if(! ~ $#* 1){ echo 'brug: Pdf file.ms' >[1=2]; exit usage }
+here=`{cd `{dirname $0} && pwd}
+cd $here
+f=`{echo $1 | sed 's,^.*sys/doc/,,'}
+switch($f){
+case fs/*
+	t=pdfs/fs.pdf
+case *.ms
+	t=pdfs/`{echo $f | sed 's/\.ms$//'}^.pdf
+case *
+	echo 'Pdf: '^$1^' er ikke en .ms-fil' >[1=2]; exit usage
+}
+mk $t && plumb $here/$t

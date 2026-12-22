@@ -1,0 +1,31 @@
+# Lav .txt-udgaver af Plan 9-artiklerne fra troff -ms kilden: mk
+# (venti og styx findes ikke som troff-kilde og er lavet fra HTML med htmlfmt)
+MKSHELL=rc
+D=../plan9/sys/doc
+
+all:V: 9.txt names.txt net.txt auth.txt fs.txt lexnames.txt prog4.txt plumb.txt acme.txt
+
+%.txt: $D/%.ms
+	./msfmt $D $stem.ms >$target
+
+net.txt: $D/net/net.ms
+	./msfmt $D/net net.ms >$target
+
+acme.txt: $D/acme/acme.ms
+	./msfmt $D/acme acme.ms >$target
+
+fs.txt: $D/fs/p0
+	./msfmt $D/fs p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 pa >$target
+
+# PDF-udgaver i pdfs/ (de håndlavede *.pdf ved siden af røres ikke): mk pdfs, mk pdfs/9.pdf
+# Pdf file.ms gør det samme og åbner resultatet.
+
+pdfs:V: pdfs/9.pdf pdfs/names.pdf pdfs/net/net.pdf pdfs/auth.pdf pdfs/fs.pdf pdfs/lexnames.pdf pdfs/prog4.pdf pdfs/plumb.pdf pdfs/acme/acme.pdf
+
+pdfs/fs.pdf: $D/fs/p0
+	mkdir -p pdfs
+	./mspdf $D/fs/p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 pa >$target.tmp && mv $target.tmp $target
+
+pdfs/%.pdf: $D/%.ms
+	mkdir -p `{dirname $target}
+	./mspdf $D/$stem.ms >$target.tmp && mv $target.tmp $target

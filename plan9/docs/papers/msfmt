@@ -1,0 +1,12 @@
+#!/usr/bin/env rc
+# msfmt dir file...: formatér troff -ms kilde som ren tekst til acme
+# (pic|tbl|eqn|troff -N -ms, uden orddeling, sideskift og dato)
+rfork e
+dir=$1; shift
+cd $dir || exit cd
+{ echo .nh; echo .rm hy; echo .pl 5000i; echo .ds DY; cat $* } |
+	pic | tbl | eqn | troff -N -ms >[2]/dev/null |
+	perl -CSD -pe 's/_+\x08//g' |	# overstregning, fx 8½
+	col -bx |			# omvendte linjeskift fra tbl/pic
+	sed '$!N;/^\n$/!P;D' |		# højst én tom linje i træk
+	sed '/^ *[A-Z][a-z]* [0-9]*, [0-9][0-9][0-9][0-9]$/d'	# dato i sidefoden

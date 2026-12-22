@@ -1,0 +1,26 @@
+#!/usr/bin/env rc
+# Paper file.ms ...: open a Plan 9 paper, formatted by troff, in a new acme window.
+# Files are relative to ../plan9/sys/doc, e.g.
+#	./Paper names.ms
+#	./Paper acme/acme.ms
+#	./Paper fs/p0 fs/p1 fs/p2 fs/p3 fs/p4 fs/p5 fs/p6 fs/p7 fs/p8 fs/p9 fs/pa
+# The window has no file behind it, so Dump saves its text and your
+# position (dot), and Load puts you back there.
+# Its tag has the Edit command that formats it again.
+. $PLAN9/lib/acme.rc
+here=`{cd `{dirname $0} && pwd}
+cd $here
+sub=`{dirname $1}
+if(~ $sub .) dir=../plan9/sys/doc
+if not dir=../plan9/sys/doc/$sub
+files=()
+for(f) files=($files `{basename $f})
+name=`{basename $1 .ms}
+newwindow
+winname $here/+$name
+echo -n ' Edit ,<./msfmt '^$dir^' '^$"files | winwrite tag
+./msfmt $dir $files | winwrite body
+winctl clean
+echo -n 0 | winwrite addr
+winctl dot=addr
+winctl show
